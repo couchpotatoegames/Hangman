@@ -1,0 +1,9 @@
+{
+  "id": "hangman",
+  "name": "Hangman",
+  "version": "1.0.0",
+  "type": "web-static",
+  "entry": "index.html",
+  "description": "Einfaches Hangman-Spiel mit 1000 deutschen Wörtern in 3 Schwierigkeitsstufen.",
+  "icon": "🪢"
+}
