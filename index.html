@@ -6,101 +6,217 @@
   <title>Hangman</title>
   <style>
     :root{
-      --bg:#f6f7fb; --card:#ffffff; --ink:#2b2b2b; --muted:#6b6f7a; --line:#e3e6ef;
-      --accent:#5b7cfa; --good:#1f9d55; --bad:#d95c5c; --soft:#eef2ff;
+      --bg:#141218; --card:#1d1a22; --ink:#e8e0d8; --muted:#a89e96; --line:#3a333d;
+      --accent:#b07a5a; --good:#7fb07a; --bad:#d46a5a; --soft:#2a2430;
     }
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
-      background:radial-gradient(1000px 500px at 10% -10%, #eef1ff 0%, transparent 60%),
-                 radial-gradient(800px 500px at 100% 0%, #fff1e8 0%, transparent 60%), var(--bg);}
-    .wrap{max-width:760px;margin:0 auto;padding:18px 16px 28px}
-    .hero{text-align:center;padding:10px 0 8px}
-    .logo{font-size:3rem;line-height:1;margin-bottom:6px}
-    h1{margin:0;font-size:2rem}
-    .sub{margin:6px 0 0;color:var(--muted)}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(30,40,80,.05);margin-top:14px}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-    .status{font-weight:800;font-size:1rem}
+      background:radial-gradient(900px 500px at 10% -10%, #2a1f2a 0%, transparent 60%),
+                 radial-gradient(800px 500px at 100% 0%, #2a1a1a 0%, transparent 60%), var(--bg);}
+    .wrap{max-width:760px;margin:0 auto;padding:10px 10px 20px}
+    .hero{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 150px 4px 10px;min-height:44px;position:relative}
+    .brand{display:flex;align-items:center;gap:8px;min-width:0}
+    .hero-right{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;min-width:0}
+    .logo{width:38px;height:38px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+    .logo svg{width:38px;height:38px;display:block}
+    h1{margin:0;font-size:1.55rem;line-height:1.1}
+    .sub{display:none}
+    .tagline{font-size:.9rem;color:#e6cfc0;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+    .score-tile{min-width:48px;padding:6px 8px;border-radius:10px;border:1px solid #4a3a3a;background:#2a2228;color:#e6d6c8;font-size:.78rem;font-weight:800;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.35);margin-top:10px}
+    .status{font-weight:800;font-size:.92rem;min-height:0;margin-bottom:6px;text-align:center}
+    .status:empty{display:none;margin:0}
     .status.good{color:var(--good)}
     .status.bad{color:var(--bad)}
     .meta{color:var(--muted);font-size:.9rem}
-    .game{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center}
-    @media (max-width:640px){.game{grid-template-columns:1fr;justify-items:center}}
-    .gallows{width:220px;max-width:100%}
+    .game{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center}
+    @media (max-width:640px){.game{grid-template-columns:1fr;justify-items:center;gap:6px}}
+    .gallows{width:100%;max-width:320px;border-radius:14px;overflow:hidden;border:1px solid #3a3036;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+    @media (max-width:420px){.gallows{width:150px}}
     .gallows svg{width:100%;height:auto;display:block}
     .word-area{width:100%;text-align:center}
-    .word{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 10px;min-height:54px}
-    .slot{width:34px;height:48px;border-bottom:3px solid #bfc8de;display:flex;align-items:flex-end;justify-content:center;font-size:1.8rem;font-weight:900;line-height:1;padding-bottom:4px;text-transform:uppercase}
-    .slot.space{border-bottom-color:transparent;width:18px}
-    .slot.revealed{color:#2f55d4}
+    .word{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 6px;min-height:44px}
+    .slot{width:28px;height:40px;border-bottom:3px solid #6a5a62;display:flex;align-items:flex-end;justify-content:center;font-size:1.5rem;font-weight:900;line-height:1;padding-bottom:3px;text-transform:uppercase}
+    .slot.space{border-bottom-color:transparent;width:14px}
+    .slot.revealed{color:#e8d2b8}
     .slot.missed{color:var(--bad)}
-    .hint{color:var(--muted);font-size:.9rem;min-height:1.2em;margin-top:4px}
-    .keyboard{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-    .krow{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap}
-    .key{flex:1 1 0;max-width:46px;min-width:0;height:44px;border:2px solid #dbe1f0;border-radius:10px;background:#fff;color:#3a4155;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;padding:0}
-    .key:hover:not(:disabled){background:#f4f7ff}
+    @media (max-width:380px){.slot{width:24px;height:36px;font-size:1.3rem;gap:4px}.word{gap:4px}}
+    .hint{color:var(--muted);font-size:.8rem;min-height:0;margin-top:2px}
+    .hint:empty{display:none}
+    .keyboard{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+    .krow{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
+    .key{flex:1 1 0;max-width:44px;min-width:0;height:42px;border:2px solid #4a4048;border-radius:9px;background:#2a262d;color:#e8e0d8;font:inherit;font-weight:800;font-size:.88rem;cursor:pointer;padding:0}
+    .key:hover:not(:disabled){background:#3a333d}
     .key:focus-visible,.btn:focus-visible{outline:3px solid #c9d6ff;outline-offset:2px}
-    .key.good{background:#eaf7ef;border-color:#9fd3b2;color:#1a7a45}
-    .key.bad{background:#fdeeee;border-color:#efc2c2;color:#b44a4a}
+    .key.good{background:#243028;border-color:#5a8a62;color:#9fd3a8}
+    .key.bad{background:#332426;border-color:#7a4040;color:#d48a84}
     .key:disabled{cursor:default;opacity:.85}
-    .actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-    .btn{min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:linear-gradient(180deg,#6a88ff,#5676f2);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(91,124,250,.22)}
-    .btn.secondary{background:#fff;color:#3a4155;border:2px solid #dbe1f0;box-shadow:none}
+    .actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+    .btn{min-height:42px;padding:8px 14px;border-radius:12px;border:0;background:linear-gradient(180deg,#8a5a48,#6a3f32);color:#f3e8de;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+    .btn.secondary{background:#2a262d;color:#e8e0d8;border:2px solid #4a4048;box-shadow:none}
     .btn:active{transform:translateY(1px)}
-    .footer{margin-top:14px;text-align:center;color:#8a8f99;font-size:.82rem}
+    .footer{margin-top:10px;text-align:center;color:#7a7278;font-size:.78rem}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
-      <div class="logo" aria-hidden="true">🪢</div>
-      <h1>Hangman</h1>
-      <p class="sub">Errate das Wort, bevor die Figur fertig ist.</p>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- gallows -->
+            <line x1="10" y1="56" x2="46" y2="56" stroke="#c89a6a" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="20" y1="56" x2="20" y2="10" stroke="#c89a6a" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="20" y1="10" x2="44" y2="10" stroke="#c89a6a" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="20" y1="20" x2="30" y2="10" stroke="#c89a6a" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="44" y1="10" x2="44" y2="20" stroke="#d8b07a" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- small noose loop -->
+            <ellipse cx="44" cy="26" rx="5" ry="6" stroke="#e6c48a" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <h1>Hangman</h1>
+      </div>
+      <div class="hero-right">
+        <div class="tagline">Rette mich!!!</div>
+        <div class="score-tile" id="meta">10 Versuche</div>
+      </div>
     </header>
 
     <section class="card">
-      <div class="topbar">
-        <div class="status" id="status">Viel Erfolg!</div>
-        <div class="meta" id="meta">Fehler: 0 / 10</div>
-      </div>
+      <div class="status" id="status" aria-live="polite"></div>
 
       <div class="game">
         <div class="gallows" aria-label="Galgen" role="img">
-          <svg viewBox="0 0 220 240" id="hangSvg" aria-hidden="true">
+          <svg viewBox="0 0 320 260" id="hangSvg" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+                <stop id="skyTop" offset="0%" stop-color="#1a1530"/>
+                <stop id="skyBot" offset="100%" stop-color="#4a3a4a"/>
+              </linearGradient>
+              <linearGradient id="groundG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3a2f2a"/>
+                <stop offset="100%" stop-color="#1f1815"/>
+              </linearGradient>
+            </defs>
             <style>
-              .g{stroke:#5a4a3a;stroke-width:6;stroke-linecap:round;fill:none}
-              .p{stroke:#2f2a25;stroke-width:5;stroke-linecap:round;fill:none}
-              .face{fill:#2f2a25;stroke:none}
+              .g{stroke:#c9a07a;stroke-width:5.5;stroke-linecap:round;fill:none}
+              .p{stroke:#1a1412;stroke-width:4.5;stroke-linecap:round;fill:none}
+              .face{fill:#1a1412;stroke:none}
+              .crow{fill:#1a1718}
+              .spec{fill:#1f1a1d}
+              .spec2{fill:#2a2328}
+              .tomb{fill:#3a3538;stroke:#4a4548;stroke-width:1}
             </style>
-            <!-- gallows -->
-            <line class="g" x1="20" y1="225" x2="140" y2="225"/>
-            <line class="g" x1="55" y1="225" x2="55" y2="25"/>
-            <line class="g" x1="55" y1="25" x2="150" y2="25"/>
-            <line class="g" x1="55" y1="60" x2="90" y2="25"/>
-            <line class="g" x1="150" y1="25" x2="150" y2="55"/>
-            <!-- parts -->
-            <circle class="p part" id="p1" cx="150" cy="75" r="20"/>
-            <line class="p part" id="p2" x1="150" y1="95" x2="150" y2="150"/>
-            <line class="p part" id="p3" x1="150" y1="110" x2="125" y2="130"/>
-            <line class="p part" id="p4" x1="150" y1="110" x2="175" y2="130"/>
-            <line class="p part" id="p5" x1="150" y1="150" x2="130" y2="185"/>
-            <line class="p part" id="p6" x1="150" y1="150" x2="170" y2="185"/>
-            <!-- face/details -->
-            <g class="part" id="p7">
-              <circle class="face" cx="143" cy="70" r="2.5"/><circle class="face" cx="157" cy="70" r="2.5"/>
+            <!-- sky -->
+            <rect id="skyRect" x="0" y="0" width="320" height="260" fill="url(#skyG)"/>
+            <g id="skyStars">
+              <circle cx="20" cy="25" r="1.2" fill="#f4e6a6"/><circle cx="70" cy="18" r="1" fill="#f4e6a6"/>
+              <circle cx="120" cy="32" r="1.3" fill="#f4e6a6"/><circle cx="200" cy="20" r="1" fill="#f4e6a6"/>
+              <circle cx="260" cy="35" r="1.4" fill="#f4e6a6"/><circle cx="295" cy="15" r="1" fill="#f4e6a6"/>
+              <circle cx="240" cy="55" r="0.9" fill="#f4e6a6"/><circle cx="165" cy="12" r="0.8" fill="#f4e6a6"/>
             </g>
-            <path class="p part" id="p8" d="M142 84 Q150 78 158 84"/>
-            <g class="part" id="p9">
-              <line class="p" x1="139" y1="66" x2="147" y2="74"/><line class="p" x1="147" y1="66" x2="139" y2="74"/>
-              <line class="p" x1="153" y1="66" x2="161" y2="74"/><line class="p" x1="161" y1="66" x2="153" y2="74"/>
+            <!-- moon / sun -->
+            <g id="skyMoon">
+              <circle cx="272" cy="42" r="16" fill="#f2e6b0" opacity=".9"/>
+              <circle cx="279" cy="37" r="13" fill="#2a2440" id="moonShadow"/>
             </g>
-            <line class="p part" id="p10" x1="120" y1="55" x2="180" y2="55" style="stroke:#8b5a2b;stroke-width:4"/>
+            <g id="skySun" style="display:none">
+              <circle cx="272" cy="42" r="18" fill="#ffd36a" opacity=".95"/>
+              <circle cx="272" cy="42" r="24" fill="none" stroke="#ffd36a" stroke-width="2" opacity=".35"/>
+            </g>
+            <!-- distant hills / graveyard -->
+            <path d="M0 150 C40 138 70 155 110 142 C150 130 190 150 230 140 C270 132 300 145 320 138 L320 260 L0 260 Z" fill="#2a2326" opacity=".9"/>
+            <g id="tombs" opacity=".8">
+              <path class="tomb" d="M250 150 L250 132 Q258 126 266 132 L266 150 Z"/>
+              <rect class="tomb" x="286" y="138" width="14" height="18" rx="6"/>
+              <path class="tomb" d="M228 155 L228 142 L240 142 L240 155 Z"/>
+              <path d="M236 146 L236 152 M233 149 L239 149" stroke="#5a5558" stroke-width="1"/>
+            </g>
+            <!-- ground -->
+            <path d="M0 205 C60 198 120 210 180 202 C240 194 280 206 320 200 L320 260 L0 260 Z" fill="url(#groundG)"/>
+            <path d="M0 228 C80 222 160 232 240 224 C280 220 300 226 320 223 L320 260 L0 260 Z" fill="#1a1412"/>
+
+            <!-- spectators (macabre) -->
+            <g id="spectators">
+              <!-- left spectator -->
+              <g transform="translate(18,150)">
+                <ellipse cx="10" cy="8" rx="7" ry="8" class="spec"/>
+                <path d="M2 58 L4 24 Q10 18 16 24 L18 58 Z" class="spec"/>
+                <circle cx="7.5" cy="7" r="1.2" fill="#d8d0c0"/><circle cx="12.5" cy="7" r="1.2" fill="#d8d0c0"/>
+                <path d="M7 12 Q10 14 13 12" stroke="#8a2a2a" stroke-width="0.9" fill="none"/>
+              </g>
+              <!-- child with balloon -->
+              <g transform="translate(46,162)">
+                <line x1="14" y1="0" x2="10" y2="22" stroke="#6a5555" stroke-width="0.8"/>
+                <ellipse cx="14" cy="-4" rx="5" ry="6" fill="#7a2a3a"/>
+                <ellipse cx="8" cy="6" rx="5.5" ry="6" class="spec2"/>
+                <path d="M2 46 L3 20 Q8 15 13 20 L14 46 Z" class="spec2"/>
+                <circle cx="6.5" cy="5" r="1" fill="#d8d0c0"/><circle cx="10" cy="5" r="1" fill="#d8d0c0"/>
+              </g>
+              <!-- right group -->
+              <g transform="translate(238,148)">
+                <ellipse cx="10" cy="8" rx="7" ry="8" class="spec"/>
+                <path d="M2 62 L4 24 Q10 18 16 24 L18 62 Z" class="spec"/>
+                <circle cx="7.5" cy="7" r="1.2" fill="#d8d0c0"/><circle cx="12.5" cy="7" r="1.2" fill="#d8d0c0"/>
+                <path d="M7 12 Q10 10 13 12" stroke="#6a4a4a" stroke-width="0.9" fill="none"/>
+              </g>
+              <g transform="translate(262,154)">
+                <ellipse cx="10" cy="8" rx="7.5" ry="8.5" class="spec2"/>
+                <path d="M1 60 L3 24 Q10 17 17 24 L19 60 Z" class="spec2"/>
+                <circle cx="7.5" cy="7" r="1.3" fill="#d8d0c0"/><circle cx="12.5" cy="7" r="1.3" fill="#d8d0c0"/>
+                <circle cx="7.5" cy="7" r="0.5" fill="#8a1a1a"/><circle cx="12.5" cy="7" r="0.5" fill="#8a1a1a"/>
+                <path d="M6 13 Q10 16 14 13" stroke="#8a2a2a" stroke-width="1" fill="none"/>
+                <!-- pitchfork -->
+                <line x1="22" y1="10" x2="22" y2="58" stroke="#5a4a3a" stroke-width="1.5"/>
+                <path d="M18 10 L18 18 M22 8 L22 18 M26 10 L26 18" stroke="#7a7a7a" stroke-width="1.2"/>
+              </g>
+              <g transform="translate(292,160)">
+                <ellipse cx="9" cy="8" rx="6.5" ry="7.5" class="spec"/>
+                <path d="M2 54 L4 22 Q9 17 14 22 L16 54 Z" class="spec"/>
+                <circle cx="7" cy="7" r="1.1" fill="#d8d0c0"/><circle cx="11.5" cy="7" r="1.1" fill="#d8d0c0"/>
+                <path d="M7 12 Q9.5 14 12 12" stroke="#7a3a3a" stroke-width="0.8" fill="none"/>
+              </g>
+            </g>
+
+            <!-- eerie backlight for contrast -->
+            <ellipse cx="150" cy="110" rx="46" ry="70" fill="#d8c8a0" opacity="0.07"/>
+            <ellipse cx="150" cy="110" rx="28" ry="48" fill="#e8dcc0" opacity="0.06"/>
+
+            <!-- gallows (shifted left) -->
+            <g transform="translate(25,10)">
+              <line class="g" x1="10" y1="210" x2="120" y2="210"/>
+              <line class="g" x1="40" y1="210" x2="40" y2="20"/>
+              <line class="g" x1="40" y1="20" x2="125" y2="20"/>
+              <line class="g" x1="40" y1="55" x2="75" y2="20"/>
+              <line x1="125" y1="20" x2="125" y2="48" stroke="#d8b07a" stroke-width="3" stroke-linecap="round"/>
+              <!-- hangman parts (same IDs for JS, filled by JS) -->
+              <g class="part" id="p1"></g>
+              <g class="part" id="p2"></g>
+              <g class="part" id="p3"></g>
+              <g class="part" id="p4"></g>
+              <g class="part" id="p5"></g>
+              <g class="part" id="p6"></g>
+              <g class="part" id="p7"></g>
+              <g class="part" id="p8"></g>
+              <g class="part" id="p9"></g>
+              <g class="part" id="p10"></g>
+            </g>
+
+            <!-- crow on gallows beam -->
+            <g id="crow" transform="translate(168,24)">
+              <ellipse cx="0" cy="0" rx="9" ry="5" class="crow"/>
+              <circle cx="8" cy="-2" r="3.2" class="crow"/>
+              <path d="M11 -2 L16 0 L11 1 Z" fill="#6a5a3a"/>
+              <circle cx="9" cy="-3" r="0.8" fill="#c8c0b0"/>
+              <path d="M-8 -1 L-16 -6 L-14 0 Z" class="crow"/>
+              <path d="M-4 4 L-6 10 M0 4 L0 10 M4 4 L6 10" stroke="#3a2f2a" stroke-width="1.2"/>
+            </g>
           </svg>
         </div>
 
         <div class="word-area">
           <div class="word" id="word" aria-live="polite" aria-label="Wort"></div>
-          <div class="hint" id="hint">Tipp: Deutsche Wörter (aus dem Netz gesammelt).</div>
+          <div class="hint" id="hint"></div>
         </div>
       </div>
 
@@ -108,11 +224,10 @@
 
       <div class="actions">
         <button type="button" class="btn" id="newBtn">Neues Wort</button>
-        <button type="button" class="btn secondary" id="netBtn" title="Versucht ein Wort aus dem Internet zu laden">Wort aus dem Netz</button>
       </div>
     </section>
 
-    <div class="footer">CouchPotatoGameMachine · Hangman</div>
+    <div class="footer">CouchPotato · Hangman</div>
   </div>
 
 <script src="words.js"></script>
@@ -124,16 +239,129 @@
   const metaEl = document.getElementById('meta');
   const hintEl = document.getElementById('hint');
   const newBtn = document.getElementById('newBtn');
-  const netBtn = document.getElementById('netBtn');
 
   const MAX_WRONG = 10;
   const ROWS = ['QWERTZUIOPÜ','ASDFGHJKLÖÄ','YXCVBNMẞ'];
   const PARTS = Array.from({length: MAX_WRONG}, (_, i) => document.getElementById('p' + (i+1)));
 
+  const VICTIMS = [
+    {
+      name:'Mensch',
+      parts:{
+        p1:`<circle cx="125" cy="66" r="18" fill="#e7d6c2" stroke="#2a2320" stroke-width="3"/><path d="M110 60 C112 48 138 48 140 60 C136 56 114 56 110 60 Z" fill="#5a3a2a"/>`,
+        p2:`<path d="M114 84 L112 136 L138 136 L136 84 Z" fill="#6a5a7a" stroke="#2a2320" stroke-width="2.5"/>`,
+        p3:`<path d="M116 92 L98 118" stroke="#e7d6c2" stroke-width="5" stroke-linecap="round"/><circle cx="97" cy="120" r="3.5" fill="#e7d6c2"/>`,
+        p4:`<path d="M134 92 L152 118" stroke="#e7d6c2" stroke-width="5" stroke-linecap="round"/><circle cx="153" cy="120" r="3.5" fill="#e7d6c2"/>`,
+        p5:`<path d="M119 136 L108 172" stroke="#4a3a3a" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="106" cy="175" rx="6" ry="3" fill="#3a2a2a"/>`,
+        p6:`<path d="M131 136 L142 172" stroke="#4a3a3a" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="144" cy="175" rx="6" ry="3" fill="#3a2a2a"/>`,
+        p7:`<circle cx="119" cy="63" r="2.8" fill="#2a2320"/><circle cx="131" cy="63" r="2.8" fill="#2a2320"/><circle cx="120" cy="62" r="0.8" fill="#fff"/><circle cx="132" cy="62" r="0.8" fill="#fff"/>`,
+        p8:`<path d="M119 75 Q125 71 131 75" stroke="#2a2320" stroke-width="2" fill="none"/>`,
+        p9:`<g stroke="#2a2320" stroke-width="2"><line x1="116" y1="60" x2="122" y2="66"/><line x1="122" y1="60" x2="116" y2="66"/><line x1="128" y1="60" x2="134" y2="66"/><line x1="134" y1="60" x2="128" y2="66"/></g>`,
+        p10:`<line x1="100" y1="48" x2="150" y2="48" stroke="#8b5a2b" stroke-width="4"/><path d="M125 48 L125 50" stroke="#8b5a2b" stroke-width="4"/>`
+      }
+    },
+    {
+      name:'Katze',
+      parts:{
+        p1:`<circle cx="125" cy="68" r="18" fill="#d8c4a8" stroke="#2a2320" stroke-width="3"/><path d="M110 58 L104 44 L118 52 Z" fill="#d8c4a8" stroke="#2a2320" stroke-width="2"/><path d="M140 58 L146 44 L132 52 Z" fill="#d8c4a8" stroke="#2a2320" stroke-width="2"/><path d="M112 56 L108 48 L118 53 Z" fill="#d89a9a"/><path d="M138 56 L142 48 L132 53 Z" fill="#d89a9a"/>`,
+        p2:`<ellipse cx="125" cy="112" rx="16" ry="28" fill="#d8c4a8" stroke="#2a2320" stroke-width="2.5"/><ellipse cx="125" cy="116" rx="9" ry="16" fill="#efe2d2"/>`,
+        p3:`<path d="M111 98 L95 118" stroke="#d8c4a8" stroke-width="5" stroke-linecap="round"/>`,
+        p4:`<path d="M139 98 L155 118" stroke="#d8c4a8" stroke-width="5" stroke-linecap="round"/>`,
+        p5:`<path d="M117 138 L108 170" stroke="#d8c4a8" stroke-width="5.5" stroke-linecap="round"/>`,
+        p6:`<path d="M133 138 L142 170" stroke="#d8c4a8" stroke-width="5.5" stroke-linecap="round"/>`,
+        p7:`<ellipse cx="119" cy="66" rx="2.8" ry="3.2" fill="#6aa86a"/><ellipse cx="131" cy="66" rx="2.8" ry="3.2" fill="#6aa86a"/><ellipse cx="119" cy="66" rx="1" ry="2.2" fill="#1f2a1f"/><ellipse cx="131" cy="66" rx="1" ry="2.2" fill="#1f2a1f"/><path d="M123 72 L125 74 L127 72 Z" fill="#d88a8a"/>`,
+        p8:`<path d="M120 78 Q125 82 130 78" stroke="#2a2320" stroke-width="1.8" fill="none"/><path d="M112 73 L100 70 M112 76 L100 78 M138 73 L150 70 M138 76 L150 78" stroke="#7a6a5a" stroke-width="1"/>`,
+        p9:`<g stroke="#2a2320" stroke-width="2"><line x1="116" y1="63" x2="122" y2="69"/><line x1="122" y1="63" x2="116" y2="69"/><line x1="128" y1="63" x2="134" y2="69"/><line x1="134" y1="63" x2="128" y2="69"/></g>`,
+        p10:`<line x1="100" y1="50" x2="150" y2="50" stroke="#8b5a2b" stroke-width="4"/>`
+      }
+    },
+    {
+      name:'Alien',
+      parts:{
+        p1:`<ellipse cx="125" cy="64" rx="20" ry="22" fill="#a8d8a0" stroke="#2a2320" stroke-width="3"/><ellipse cx="125" cy="68" rx="14" ry="14" fill="#c4eab8"/>`,
+        p2:`<path d="M115 86 L112 136 L138 136 L135 86 Z" fill="#7ab87a" stroke="#2a2320" stroke-width="2.5"/>`,
+        p3:`<path d="M116 96 L96 114" stroke="#a8d8a0" stroke-width="5" stroke-linecap="round"/><circle cx="94" cy="116" r="3.5" fill="#a8d8a0"/>`,
+        p4:`<path d="M134 96 L154 114" stroke="#a8d8a0" stroke-width="5" stroke-linecap="round"/><circle cx="156" cy="116" r="3.5" fill="#a8d8a0"/>`,
+        p5:`<path d="M119 136 L108 172" stroke="#7ab87a" stroke-width="5.5" stroke-linecap="round"/>`,
+        p6:`<path d="M131 136 L142 172" stroke="#7ab87a" stroke-width="5.5" stroke-linecap="round"/>`,
+        p7:`<ellipse cx="117" cy="64" rx="4.5" ry="6" fill="#111"/><ellipse cx="133" cy="64" rx="4.5" ry="6" fill="#111"/><ellipse cx="118" cy="62" rx="1.5" ry="2" fill="#7fffd0"/><ellipse cx="134" cy="62" rx="1.5" ry="2" fill="#7fffd0"/>`,
+        p8:`<path d="M121 78 Q125 76 129 78" stroke="#2a2320" stroke-width="1.8" fill="none"/>`,
+        p9:`<g stroke="#2a2320" stroke-width="2"><line x1="113" y1="59" x2="121" y2="69"/><line x1="121" y1="59" x2="113" y2="69"/><line x1="129" y1="59" x2="137" y2="69"/><line x1="137" y1="59" x2="129" y2="69"/></g>`,
+        p10:`<line x1="100" y1="48" x2="150" y2="48" stroke="#8b5a2b" stroke-width="4"/>`
+      }
+    },
+    {
+      name:'Kuh',
+      parts:{
+        p1:`<ellipse cx="125" cy="70" rx="22" ry="18" fill="#f2eee8" stroke="#2a2320" stroke-width="3"/><path d="M103 62 L96 50 L110 58 Z" fill="#f2eee8" stroke="#2a2320" stroke-width="2"/><path d="M147 62 L154 50 L140 58 Z" fill="#f2eee8" stroke="#2a2320" stroke-width="2"/><ellipse cx="125" cy="78" rx="12" ry="8" fill="#f0b8b8" stroke="#2a2320" stroke-width="2"/><circle cx="121" cy="78" r="1.2" fill="#5a3a3a"/><circle cx="129" cy="78" r="1.2" fill="#5a3a3a"/><path d="M112 58 C108 54 116 52 118 60 Z" fill="#3a2a2a"/><path d="M138 64 C142 58 146 64 140 68 Z" fill="#3a2a2a"/>`,
+        p2:`<ellipse cx="125" cy="118" rx="20" ry="30" fill="#f2eee8" stroke="#2a2320" stroke-width="2.5"/><path d="M112 104 C108 100 118 98 120 108 Z" fill="#3a2a2a"/><path d="M136 126 C142 120 146 130 138 134 Z" fill="#3a2a2a"/>`,
+        p3:`<path d="M107 100 L92 122" stroke="#f2eee8" stroke-width="6" stroke-linecap="round"/>`,
+        p4:`<path d="M143 100 L158 122" stroke="#f2eee8" stroke-width="6" stroke-linecap="round"/>`,
+        p5:`<path d="M116 146 L108 174" stroke="#f2eee8" stroke-width="6" stroke-linecap="round"/><path d="M104 174 L112 174" stroke="#5a4a3a" stroke-width="3" stroke-linecap="round"/>`,
+        p6:`<path d="M134 146 L142 174" stroke="#f2eee8" stroke-width="6" stroke-linecap="round"/><path d="M138 174 L146 174" stroke="#5a4a3a" stroke-width="3" stroke-linecap="round"/>`,
+        p7:`<circle cx="117" cy="66" r="2.8" fill="#2a2320"/><circle cx="133" cy="66" r="2.8" fill="#2a2320"/><circle cx="118" cy="65" r="0.8" fill="#fff"/><circle cx="134" cy="65" r="0.8" fill="#fff"/>`,
+        p8:`<path d="M121 84 Q125 86 129 84" stroke="#7a3a3a" stroke-width="1.8" fill="none"/>`,
+        p9:`<g stroke="#2a2320" stroke-width="2"><line x1="114" y1="63" x2="120" y2="69"/><line x1="120" y1="63" x2="114" y2="69"/><line x1="130" y1="63" x2="136" y2="69"/><line x1="136" y1="63" x2="130" y2="69"/></g>`,
+        p10:`<line x1="100" y1="50" x2="150" y2="50" stroke="#8b5a2b" stroke-width="4"/>`
+      }
+    }    ,
+    {
+      name:'Hund',
+      parts:{
+        p1:`<ellipse cx="125" cy="68" rx="20" ry="16" fill="#c49a6a" stroke="#2a2320" stroke-width="2.8"/><ellipse cx="125" cy="74" rx="12" ry="9" fill="#e8d4b8"/><path d="M105 62 L96 80 L112 74 Z" fill="#a06a42" stroke="#2a2320" stroke-width="2"/><path d="M145 62 L154 80 L138 74 Z" fill="#a06a42" stroke="#2a2320" stroke-width="2"/><circle cx="120" cy="76" r="2" fill="#2a2320"/><circle cx="130" cy="76" r="2" fill="#2a2320"/>`,
+        p2:`<ellipse cx="125" cy="114" rx="18" ry="28" fill="#c49a6a" stroke="#2a2320" stroke-width="2.5"/><ellipse cx="125" cy="118" rx="10" ry="18" fill="#e8d4b8"/>`,
+        p3:`<path d="M109 98 L94 120" stroke="#c49a6a" stroke-width="6" stroke-linecap="round"/>`,
+        p4:`<path d="M141 98 L156 120" stroke="#c49a6a" stroke-width="6" stroke-linecap="round"/>`,
+        p5:`<path d="M116 140 L108 172" stroke="#c49a6a" stroke-width="6" stroke-linecap="round"/>`,
+        p6:`<path d="M134 140 L142 172" stroke="#c49a6a" stroke-width="6" stroke-linecap="round"/>`,
+        p7:`<circle cx="118" cy="64" r="3" fill="#fff"/><circle cx="132" cy="64" r="3" fill="#fff"/><circle cx="119" cy="65" r="1.8" fill="#2a2320"/><circle cx="133" cy="65" r="1.8" fill="#2a2320"/><circle cx="119.5" cy="64.2" r="0.6" fill="#fff"/><circle cx="133.5" cy="64.2" r="0.6" fill="#fff"/>`,
+        p8:`<path d="M119 82 Q125 86 131 82" stroke="#7a3a3a" stroke-width="1.8" fill="none"/><ellipse cx="125" cy="80" rx="2.5" ry="1.8" fill="#d88a8a"/>`,
+        p9:`<g stroke="#2a2320" stroke-width="2"><line x1="115" y1="61" x2="121" y2="67"/><line x1="121" y1="61" x2="115" y2="67"/><line x1="129" y1="61" x2="135" y2="67"/><line x1="135" y1="61" x2="129" y2="67"/></g>`,
+        p10:`<line x1="100" y1="50" x2="150" y2="50" stroke="#8b5a2b" stroke-width="4"/>`
+      }
+    }
+  ];
+
+  let currentVictim = VICTIMS[0];
+  function pickVictim() {
+    currentVictim = VICTIMS[Math.floor(Math.random() * VICTIMS.length)];
+    for (let i = 1; i <= 10; i++) {
+      const el = document.getElementById('p' + i);
+      if (el) el.innerHTML = currentVictim.parts['p' + i] || '';
+    }
+  }
+
+  function applyTimeTheme() {
+    const h = new Date().getHours();
+    const skyTop = document.getElementById('skyTop');
+    const skyBot = document.getElementById('skyBot');
+    const stars = document.getElementById('skyStars');
+    const moon = document.getElementById('skyMoon');
+    const sun = document.getElementById('skySun');
+    const moonShadow = document.getElementById('moonShadow');
+    if (!skyTop || !skyBot) return;
+    let top='#1a1530', bot='#4a3a4a', showStars=true, showMoon=true, showSun=false, shadow='#2a2440';
+    if (h >= 5 && h < 8) { // dawn
+      top='#3a2740'; bot='#7a5a5a'; showStars=false; showMoon=false; showSun=true; 
+    } else if (h >= 8 && h < 17) { // day (gloomy)
+      top='#5a6270'; bot='#8a7f7a'; showStars=false; showMoon=false; showSun=true;
+    } else if (h >= 17 && h < 21) { // dusk
+      top='#2a1f3a'; bot='#7a4a3a'; showStars=true; showMoon=false; showSun=true;
+    } else { // night
+      top='#0e1024'; bot='#2a2438'; showStars=true; showMoon=true; showSun=false; shadow='#161a2e';
+    }
+    skyTop.setAttribute('stop-color', top);
+    skyBot.setAttribute('stop-color', bot);
+    if (stars) stars.style.display = showStars ? '' : 'none';
+    if (moon) moon.style.display = showMoon ? '' : 'none';
+    if (sun) sun.style.display = showSun ? '' : 'none';
+    if (moonShadow) moonShadow.setAttribute('fill', top);
+  }
+
   // WORD_STORE comes from words.js: {einfach:[], mittel:[], schwierig:[]}
   const STORE = (typeof WORD_STORE !== 'undefined' && WORD_STORE) ? WORD_STORE : {einfach:['APFEL'], mittel:['KARTOFFEL'], schwierig:['SCHMETTERLING']};
 
-  let difficulty = 'zufall'; // einfach | mittel | schwierig | zufall
+  let difficulty = 'mittel';
   let secret = '';
   let guessed = new Set();
   let wrong = 0;
@@ -154,8 +382,8 @@
     return (w || '')
       .trim()
       .toUpperCase()
-      .replace(/ẞ/g, 'ß'.toUpperCase())
-      .replace(/[^A-ZÄÖÜß]/g, '');
+      .replace(/ẞ/g, 'SS')
+      .replace(/[^A-ZÄÖÜẞ]/g, '');
   }
 
   function pickLocal(diff) {
@@ -165,7 +393,7 @@
   }
 
   function isValidWord(w) {
-    return /^[A-ZÄÖÜß]{4,14}$/.test(w);
+    return /^[A-ZÄÖÜẞ]{4,14}$/.test(w);
   }
 
   async function pickFromNet(diff) {
@@ -254,11 +482,12 @@
 
   function renderMeta(sourceLabel) {
     const left = MAX_WRONG - wrong;
-    metaEl.textContent = 'Fehler: ' + wrong + ' / ' + MAX_WRONG + ' · Übrig: ' + left;
+    metaEl.textContent = left + ' Versuche';
+    metaEl.title = 'Noch ' + left + ' Versuche';
     if (sourceLabel) {
       const poolSize = poolFor(difficulty).length;
       const diffLabel = difficulty === 'zufall' ? 'Zufall' : difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
-      hintEl.textContent = 'Schwierigkeit: ' + diffLabel + ' · Wörter im Pool: ' + poolSize + ' · Quelle: ' + sourceLabel;
+      hintEl.textContent = diffLabel + ' · ' + poolSize + ' Wörter';
     }
   }
 
@@ -302,7 +531,7 @@
     guessed = new Set();
     wrong = 0;
     secret = '';
-    setStatus(useNet ? 'Lade Wort aus dem Netz…' : 'Viel Erfolg!');
+    setStatus(useNet ? 'Lade Wort…' : '', '');
     renderHangman();
     wordEl.innerHTML = '<div class="slot" style="border-bottom-color:transparent;width:auto;color:#8a8f99;font-size:1rem;font-weight:600">…</div>';
     renderKeyboard();
@@ -319,7 +548,8 @@
     finished = false;
     guessed = new Set();
     wrong = 0;
-    setStatus('Viel Erfolg! Rate einen Buchstaben.', '');
+    pickVictim();
+    setStatus('', '');
     renderHangman();
     renderWord();
     renderKeyboard();
@@ -329,12 +559,11 @@
   // Difficulty UI
   const diffBar = document.createElement('div');
   diffBar.className = 'diffbar';
-  diffBar.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;margin-bottom:2px;';
+  diffBar.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;margin-bottom:2px;';
   const diffs = [
     {id:'einfach', label:'Einfach'},
     {id:'mittel', label:'Mittel'},
-    {id:'schwierig', label:'Schwierig'},
-    {id:'zufall', label:'Zufall'}
+    {id:'schwierig', label:'Schwierig'}
   ];
   function renderDiffBar() {
     diffBar.innerHTML = '';
@@ -347,7 +576,7 @@
       b.style.flex = '1 1 0';
       b.style.padding = '8px 10px';
       b.setAttribute('aria-pressed', difficulty === d.id ? 'true' : 'false');
-      if (difficulty === d.id) { b.style.background = '#eef2ff'; b.style.borderColor = '#5b7cfa'; b.style.color = '#2f55d4'; }
+      if (difficulty === d.id) { b.style.background = '#3a2a28'; b.style.borderColor = '#b07a5a'; b.style.color = '#f0d8c8'; }
       b.addEventListener('click', () => { difficulty = d.id; renderDiffBar(); startGame(false); });
       diffBar.appendChild(b);
     });
@@ -365,8 +594,8 @@
   });
 
   newBtn.addEventListener('click', () => startGame(false));
-  netBtn.addEventListener('click', () => startGame(true));
 
+  applyTimeTheme();
   renderDiffBar();
   startGame(false);
 })();
